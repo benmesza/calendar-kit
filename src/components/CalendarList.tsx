@@ -48,7 +48,7 @@ export const CalendarList = React.memo(
         },
       ref: ForwardedRef<CalendarListRef>,
     ) => {
-      const listRef = useRef<any>();
+      const listRef = useRef<any>(null);
       const isWeeklyView = viewAs === "week";
 
       const months = useMemo(() => {

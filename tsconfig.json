@@ -3,6 +3,7 @@
   "compilerOptions": {
     "composite": false,
     "jsx": "react-jsx",
+    "lib": ["es2022"],
   },
   "exclude": [
     "node_modules", "dist/**/*.{ts,mts}"],

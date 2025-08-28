@@ -1,17 +1,12 @@
 import React, {
-  forwardRef,
-  useCallback,
-  useImperativeHandle,
-  useMemo,
-  useRef,
-  useState,
+    forwardRef,
+    useCallback,
+    useImperativeHandle,
+    useMemo,
+    useRef,
+    useState,
 } from "react";
-import {
-  FlatList,
-  I18nManager,
-  LayoutChangeEvent,
-  Platform,
-} from "react-native";
+import { LayoutChangeEvent, Platform } from "react-native";
 import { FlashList } from "@shopify/flash-list";
 
 import { DayIndex } from "../types";
@@ -76,7 +71,7 @@ export const ListWeeklyScrollContainer = forwardRef(
     const initialMonthIndex = useMemo(() => {
       if (initialDateRef.current) {
         const indexOfInitialMonth = data.findIndex(({ week }) =>
-          week.includes(initialDateRef.current as string),
+          week.includes(currentDate ?? initialDateRef.current as string),
         );
         return indexOfInitialMonth >= 0 ? indexOfInitialMonth : 0;
       }
@@ -88,25 +83,31 @@ export const ListWeeklyScrollContainer = forwardRef(
       width: isWeb ? "100vw" : scrollLayoutWidth,
     };
 
-    const renderItem = ({ item: { month, week }, index }: any) => {
-      return (
-        <Week
-          {...weekProps}
-          month={month}
-          key={`${month}-week-${index}`}
-          weekDays={week}
-          isLastWeekOfList={index === data.length - 1}
-          weekContainerStyle={{
-            ...weekContainerStyle,
-            ...webFallbackWeekContainerStyle,
-          }}
-        />
-      );
-    };
+    const renderItem = useCallback(
+        ({ item: { month, week }, index }: any) => (
+            <Week
+                {...weekProps}
+                month={month}
+                weekDays={week}
+                isLastWeekOfList={index === data.length - 1}
+                weekContainerStyle={{
+                    ...weekContainerStyle,
+                    ...webFallbackWeekContainerStyle,
+                }}
+            />
+          ),
+        [data.length, weekProps, weekContainerStyle, webFallbackWeekContainerStyle],
+    );
 
-    const onScrollLayout = ({ nativeEvent: { layout } }: LayoutChangeEvent) => {
+    const keyExtractor = useCallback(
+        ({ month, week }: { month: Date; week: string[] }, index: number) =>
+            `${month.toISOString()}-${week[0]}-${index}`,
+        [],
+    );
+
+    const onScrollLayout = useCallback(({ nativeEvent: { layout } }: LayoutChangeEvent) => {
       setScrollLayoutWidth(layout.width);
-    };
+    }, []);
 
     useImperativeHandle(ref, () => ({
       scrollToItem(dateString: string, animated: boolean = true) {
@@ -134,49 +135,30 @@ export const ListWeeklyScrollContainer = forwardRef(
       },
       [onScroll],
     );
-    return I18nManager.isRTL ? (
-      <FlatList
-        ref={listRef}
-        data={data}
-        renderItem={renderItem}
-        horizontal
-        pagingEnabled
-        showsHorizontalScrollIndicator={false}
-        onViewableItemsChanged={onViewableItemsChanged}
-        initialScrollIndex={initialMonthIndex}
-        getItemLayout={(_, index) => ({
-          length: scrollLayoutWidth,
-          offset: scrollLayoutWidth * index,
-          index,
-        })}
-        onLayout={onScrollLayout}
-        initialNumToRender={1}
-        maxToRenderPerBatch={1}
-        contentContainerStyle={calendarListContentContainerStyle}
-        decelerationRate={decelerationRate}
-        extraData={weekProps}
-        viewabilityConfig={VIEWABILITY_CONFIG}
-      />
-    ) : (
-      <FlashList
-        ref={listRef}
-        onViewableItemsChanged={onViewableItemsChanged}
-        onLayout={onScrollLayout}
-        horizontal
-        data={data}
-        renderItem={renderItem}
-        pagingEnabled
-        snapToInterval={scrollLayoutWidth}
-        estimatedItemSize={scrollLayoutWidth}
-        initialScrollIndex={initialMonthIndex}
-        onEndReachedThreshold={onEndReachedThreshold}
-        onEndReached={onListEndReached}
-        showsHorizontalScrollIndicator={showScrollIndicator}
-        decelerationRate={decelerationRate}
-        extraData={weekProps}
-        contentContainerStyle={calendarListContentContainerStyle}
-        viewabilityConfig={VIEWABILITY_CONFIG}
-      />
+
+    return (
+        <FlashList
+            ref={listRef}
+            onViewableItemsChanged={onViewableItemsChanged}
+            onLayout={onScrollLayout}
+            horizontal
+            data={data}
+            renderItem={renderItem}
+            keyExtractor={keyExtractor}
+            pagingEnabled
+            snapToInterval={scrollLayoutWidth}
+            initialScrollIndex={initialMonthIndex}
+            onEndReachedThreshold={onEndReachedThreshold}
+            onEndReached={onListEndReached}
+            showsHorizontalScrollIndicator={showScrollIndicator}
+            decelerationRate={decelerationRate}
+            contentContainerStyle={calendarListContentContainerStyle}
+            viewabilityConfig={VIEWABILITY_CONFIG}
+            maintainVisibleContentPosition={{
+                disabled: false,
+                autoscrollToTopThreshold: 1
+            }}
+        />
     );
   },
 );

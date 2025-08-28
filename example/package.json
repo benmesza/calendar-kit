@@ -26,7 +26,7 @@
     "typescript": "^5.7.2"
   },
   "scripts": {
-    "start": "yarn install; cd ..; yarn install; cd example; expo start",
+    "start": "yarn install && cd .. && yarn install && cd example && expo start",
     "android": "yarn start --android",
     "ios": "yarn start --ios",
     "web": "yarn start --web",

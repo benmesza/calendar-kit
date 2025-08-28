@@ -84,7 +84,7 @@ export const Calendar: React.FC<CalendarProps> = React.memo(
               {...weekProps}
               firstDayOfWeek={firstDayOfWeek}
               locale={locale}
-              currentDate={weekProps.markedDates?.at(0) ?? date}
+              currentDate={date}
               months={[startOfMonthForDateString(date)]}
             />
           </WeekAnimatedTransitionComponent>
